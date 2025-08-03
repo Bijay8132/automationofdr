@@ -1,0 +1,26 @@
+// RECOVERYCHECK.clle
+// This program verifies the recovery process by restoring the MYDATA library from the backup.
+
+PGM
+    DCL VAR(&SAVF) TYPE(*CHAR) LEN(10) VALUE('MYDATA_BKP')
+    DCL VAR(&LIB) TYPE(*CHAR) LEN(10) VALUE('MYDATA')
+    DCL VAR(&REMOTEIP) TYPE(*CHAR) LEN(15) VALUE('192.168.1.100')
+    DCL VAR(&USER) TYPE(*CHAR) LEN(10) VALUE('REMOTEUSER')
+    DCL VAR(&PASSWORD) TYPE(*CHAR) LEN(10) VALUE('REMOTEPASS')
+
+    // Step 1: Retrieve the save file from the remote backup server
+    FTP RMTSYS(&REMOTEIP)
+    USER &USER &PASSWORD
+    GET /backup/&SAVF.SAVF /QSYS.LIB/QGPL.LIB/&SAVF.SAVF
+    QUIT
+
+    // Step 2: Clear the existing library
+    CLRLIB LIB(&LIB)
+
+    // Step 3: Restore the library from the save file
+    RSTLIB SAVLIB(&LIB) DEV(*SAVF) SAVF(QGPL/&SAVF)
+
+    // Step 4: Verify the restoration
+    DSPLIB LIB(&LIB)
+
+ENDPGM

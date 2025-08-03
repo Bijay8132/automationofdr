@@ -1,0 +1,17 @@
+// SHUTDOWN.clle
+// This program shuts down all systems for disaster recovery testing.
+
+PGM
+    // Step 1: Notify users about the shutdown
+    SNDMSG MSG('System will shut down in 10 minutes for disaster recovery testing.') TOUSR(*ALL)
+
+    // Step 2: Delay for 10 minutes to allow users to save their work
+    DLYJOB DLY(600)
+
+    // Step 3: End all subsystems
+    ENDSBS SBS(*ALL) OPTION(*IMMED)
+
+    // Step 4: Power down the system
+    PWRDWNSYS OPTION(*IMMED) RESTART(*NO)
+
+ENDPGM

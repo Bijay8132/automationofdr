@@ -1,0 +1,23 @@
+// BACKUPJOB.clle
+// This program performs a monthly backup of the MYDATA library and transfers the save file to a remote backup server.
+
+PGM
+    DCL VAR(&SAVF) TYPE(*CHAR) LEN(10) VALUE('MYDATA_BKP')
+    DCL VAR(&LIB) TYPE(*CHAR) LEN(10) VALUE('MYDATA')
+    DCL VAR(&REMOTEIP) TYPE(*CHAR) LEN(15) VALUE('192.168.1.100')
+    DCL VAR(&USER) TYPE(*CHAR) LEN(10) VALUE('REMOTEUSER')
+    DCL VAR(&PASSWORD) TYPE(*CHAR) LEN(10) VALUE('REMOTEPASS')
+
+    // Step 1: Create a save file
+    CRTSAVF FILE(QGPL/&SAVF)
+
+    // Step 2: Save the library to the save file
+    SAVLIB LIB(&LIB) DEV(*SAVF) SAVF(QGPL/&SAVF)
+
+    // Step 3: Transfer the save file to the remote backup server
+    FTP RMTSYS(&REMOTEIP)
+    USER &USER &PASSWORD
+    PUT /QSYS.LIB/QGPL.LIB/&SAVF.SAVF /backup/&SAVF.SAVF
+    QUIT
+
+ENDPGM
